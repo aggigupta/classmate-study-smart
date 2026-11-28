@@ -1,0 +1,56 @@
+/*
+  globals.css — the look of the whole app.
+  Tailwind CSS gives us small ready-made classes like "p-4" (padding) or "text-xl" (big text).
+*/
+@import "tailwindcss";
+
+/*
+  Our brand colours. Tailwind turns each line into classes we can use anywhere:
+  --color-navy  ->  bg-navy, text-navy, border-navy ...
+*/
+@theme {
+  /* Classmate brand colours */
+  --color-navy: #14213d;
+  --color-brand-red: #c92a2a;
+  --color-light-blue: #eaf4fc;
+
+  /* Colour bands: one colour for each kind of notebook */
+  --color-notes: #1d4ed8; /* blue */
+  --color-lab: #15803d; /* green */
+  --color-project: #c2410c; /* orange */
+
+  /* The font (loaded in layout.tsx) */
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Make ALL text a bit bigger than normal (18px instead of 16px), so it is easy to read on a phone. */
+html {
+  font-size: 112.5%;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-navy);
+}
+
+/*
+  Reusable styles. Instead of writing 10 classes on every button,
+  we can just write className="btn btn-red".
+*/
+@layer components {
+  .btn {
+    @apply inline-flex w-full items-center justify-center rounded-xl px-5 py-4 text-lg font-bold transition-colors;
+  }
+  .btn-red {
+    @apply bg-brand-red text-white hover:bg-red-800;
+  }
+  .btn-navy {
+    @apply bg-navy text-white hover:bg-slate-800;
+  }
+  .btn-outline {
+    @apply border-2 border-navy bg-white text-navy hover:bg-light-blue;
+  }
+  .card {
+    @apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200;
+  }
+}
