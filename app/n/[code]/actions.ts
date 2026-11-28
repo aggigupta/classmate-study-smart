@@ -14,7 +14,7 @@ export async function addNotebook(_prev: AddState, formData: FormData): Promise<
   const subject = String(formData.get("subject") ?? "").trim();
   const type = formData.get("type");
 
-  await requireUser(`/n/${code}`);
+  await requireUser();
 
   // Check the answers before saving.
   if (!isValidCode(code)) return { error: "This QR code is not a Classmate notebook code." };

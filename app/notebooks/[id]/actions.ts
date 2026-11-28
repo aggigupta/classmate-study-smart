@@ -16,7 +16,7 @@ export async function savePage(
   notebookId: string,
   imagePath: string,
 ): Promise<{ error?: string; pageId?: string }> {
-  const user = await requireUser(`/notebooks/${notebookId}`);
+  const user = await requireUser();
 
   // Safety check: the photo must be inside this student's folder for this notebook.
   if (!imagePath.startsWith(`${user.id}/${notebookId}/`)) {
@@ -39,7 +39,7 @@ export async function savePage(
 
 // Reads the handwriting on one page with Claude and saves it as text.
 export async function readPageText(notebookId: string, pageId: string): Promise<{ error?: string }> {
-  await requireUser(`/notebooks/${notebookId}/pages/${pageId}`);
+  await requireUser();
   const supabase = await createClient();
 
   // 1. Find the page (only works if it is ours).
@@ -81,7 +81,7 @@ export async function readPageText(notebookId: string, pageId: string): Promise<
 
 // Saves the student's own corrections to the text.
 export async function savePageText(notebookId: string, pageId: string, text: string): Promise<{ error?: string }> {
-  await requireUser(`/notebooks/${notebookId}/pages/${pageId}`);
+  await requireUser();
   const supabase = await createClient();
   const { error } = await supabase
     .from("pages")
@@ -96,7 +96,7 @@ export async function savePageText(notebookId: string, pageId: string, text: str
 
 // The "Delete this page" button: removes the photo AND the row.
 export async function deletePage(notebookId: string, pageId: string) {
-  await requireUser(`/notebooks/${notebookId}`);
+  await requireUser();
   const supabase = await createClient();
 
   // Find the page first (we only find it if it is ours), so we know which photo to remove.

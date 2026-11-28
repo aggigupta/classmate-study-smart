@@ -6,9 +6,9 @@ import { NOTEBOOK_TYPES } from "@/lib/notebook-types";
 // The 4 steps shown in "How it works".
 const STEPS = [
   "Scan the QR code on the back of your notebook.",
-  "Log in with your email and password.",
-  "See all your notebooks in one place.",
-  "Take photos of your pages and study with AI.",
+  "Your notebook is added to My Notebooks.",
+  "Take photos of your pages. They are saved online.",
+  "Connect your notes with Claude, ChatGPT or Gemini.",
 ];
 
 export default function HomePage() {
@@ -26,7 +26,7 @@ export default function HomePage() {
         </p>
 
         <div className="mt-6 space-y-3">
-          <Link href="/login" className="btn btn-red">
+          <Link href="/notebooks" className="btn btn-red">
             Try the demo
           </Link>
         </div>

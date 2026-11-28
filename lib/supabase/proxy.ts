@@ -1,17 +1,18 @@
 // This code runs BEFORE every page loads (it is called from proxy.ts).
 // It does two jobs:
-// 1. Keeps the user logged in, by refreshing their login cookie when it is old.
-// 2. Sends people who are NOT logged in away from private pages, to the login page.
+// 1. Keeps the visitor logged in, by refreshing their login cookie when it is old.
+// 2. PROTOTYPE: there is no login screen. If a visitor is not logged in yet and opens an
+//    app page, we log them in automatically as the shared DEMO STUDENT.
+//    (The database security rules need a logged-in user, so we always have one.)
 
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNext } from "@/lib/safe-next";
 
-// Pages that need a login. "/n" is where QR codes point (Step 3).
-const PRIVATE_PAGES = ["/notebooks", "/n", "/admin"];
+// App pages that need the demo student. "/n" is where QR codes point.
+const APP_PAGES = ["/notebooks", "/n", "/admin"];
 
-function isPrivate(path: string) {
-  return PRIVATE_PAGES.some((page) => path === page || path.startsWith(page + "/"));
+function isAppPage(path: string) {
+  return APP_PAGES.some((page) => path === page || path.startsWith(page + "/"));
 }
 
 export async function updateSession(request: NextRequest) {
@@ -27,6 +28,7 @@ export async function updateSession(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
+      // When Supabase gives us a new login cookie, pass it on to the page AND the browser.
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
@@ -39,30 +41,16 @@ export async function updateSession(request: NextRequest) {
   // IMPORTANT: keep this line right after createServerClient. It refreshes the login.
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims);
-  const path = request.nextUrl.pathname;
 
-  // Not logged in, but trying to open a private page -> go to login.
-  if (!isLoggedIn && isPrivate(path)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
-    return redirectKeepingCookies(loginUrl, response);
-  }
-
-  // Already logged in, but on the login page -> skip it.
-  if (isLoggedIn && path === "/login") {
-    const nextUrl = request.nextUrl.clone();
-    nextUrl.pathname = safeNext(request.nextUrl.searchParams.get("next"));
-    nextUrl.search = "";
-    return redirectKeepingCookies(nextUrl, response);
+  // Not logged in yet, and opening an app page -> log in as the demo student, quietly.
+  // The demo password stays on the server (it comes from DEMO_PASSWORD, never the browser).
+  if (!isLoggedIn && isAppPage(request.nextUrl.pathname)) {
+    const email = process.env.DEMO_EMAIL;
+    const password = process.env.DEMO_PASSWORD;
+    if (email && password) {
+      await supabase.auth.signInWithPassword({ email, password });
+    }
   }
 
   return response;
-}
-
-// A redirect must carry the fresh login cookie too, or the user gets logged out.
-function redirectKeepingCookies(to: URL, from: NextResponse) {
-  const redirect = NextResponse.redirect(to);
-  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-  return redirect;
 }

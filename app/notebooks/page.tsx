@@ -1,22 +1,20 @@
-// "My Notebooks" ("/notebooks") — a PRIVATE page: you must be logged in.
+// "My Notebooks" ("/notebooks").
 // Lists every notebook the student has added, each with its colour band.
 
 import Link from "next/link";
-import { logOut } from "@/app/auth/actions";
 import { requireUser } from "@/lib/auth";
 import { NOTEBOOK_TYPES } from "@/lib/notebook-types";
 import { listNotebooks } from "@/lib/notebooks";
 
 export default async function NotebooksPage() {
-  // If nobody is logged in, this sends them to the login page.
-  const user = await requireUser("/notebooks");
+  await requireUser();
   const notebooks = await listNotebooks();
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-extrabold">My Notebooks</h1>
-        <p className="mt-1 text-lg text-slate-600">Logged in as {user.email}</p>
+        <p className="mt-1 text-lg text-slate-600">Demo account: everyone trying this demo shares these notebooks.</p>
       </div>
 
       {notebooks.length === 0 ? (
@@ -49,13 +47,6 @@ export default async function NotebooksPage() {
           })}
         </ul>
       )}
-
-      {/* A form with a server function: pressing the button logs you out. */}
-      <form action={logOut}>
-        <button type="submit" className="btn btn-outline">
-          Log out
-        </button>
-      </form>
     </div>
   );
 }

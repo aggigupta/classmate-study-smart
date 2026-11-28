@@ -13,7 +13,7 @@ export default async function ScanPage({ params, searchParams }: PageProps<"/n/[
   const { type } = await searchParams;
   const code = decodeURIComponent(rawCode).toUpperCase();
 
-  await requireUser(`/n/${code}`);
+  await requireUser();
 
   if (!isValidCode(code)) {
     return (

@@ -31,7 +31,7 @@ async function siteUrl() {
 }
 
 export default async function QrPage({ searchParams }: PageProps<"/admin/qr">) {
-  await requireUser("/admin/qr");
+  await requireUser();
 
   const params = await searchParams;
   const type: NotebookType = isNotebookType(params.type) ? params.type : "notes";

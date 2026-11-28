@@ -13,7 +13,7 @@ import { PageText } from "./PageText";
 
 export default async function PageView({ params }: PageProps<"/notebooks/[id]/pages/[pageId]">) {
   const { id, pageId } = await params;
-  await requireUser(`/notebooks/${id}/pages/${pageId}`);
+  await requireUser();
 
   const notebook = await getNotebook(id);
   if (!notebook) notFound();

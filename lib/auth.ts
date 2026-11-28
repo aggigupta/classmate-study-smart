@@ -1,6 +1,6 @@
-// Small helpers to find out WHO is logged in.
+// Small helpers to find out WHO is using the app.
+// PROTOTYPE: there is no login screen. proxy.ts logs every visitor in as the demo student.
 
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export type CurrentUser = { id: string; email: string };
@@ -15,11 +15,14 @@ export async function getUser(): Promise<CurrentUser | null> {
   return { id: claims.sub, email: String(claims.email ?? "") };
 }
 
-// Use this at the top of a private page.
-// If nobody is logged in, it sends them to the login page,
-// and after login they come back to `nextPath`.
-export async function requireUser(nextPath: string): Promise<CurrentUser> {
+// Use this at the top of an app page. proxy.ts has already logged the visitor in
+// as the demo student, so this only fails if the demo account is not set up.
+export async function requireUser(): Promise<CurrentUser> {
   const user = await getUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  if (!user) {
+    throw new Error(
+      "The demo student could not log in. Check DEMO_EMAIL and DEMO_PASSWORD in .env.local (or in Vercel).",
+    );
+  }
   return user;
 }

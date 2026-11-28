@@ -12,7 +12,7 @@ import { ConnectButtons } from "./ConnectButtons";
 
 export default async function ConnectPage({ params }: PageProps<"/notebooks/[id]/connect">) {
   const { id } = await params;
-  await requireUser(`/notebooks/${id}/connect`);
+  await requireUser();
 
   const notebook = await getNotebook(id);
   if (!notebook) notFound();

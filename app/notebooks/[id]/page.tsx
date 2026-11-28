@@ -11,7 +11,7 @@ import { UploadPages } from "./UploadPages";
 
 export default async function NotebookPage({ params }: PageProps<"/notebooks/[id]">) {
   const { id } = await params;
-  const user = await requireUser(`/notebooks/${id}`);
+  const user = await requireUser();
 
   // Only finds the notebook if it belongs to this student (Row Level Security).
   const notebook = await getNotebook(id);
