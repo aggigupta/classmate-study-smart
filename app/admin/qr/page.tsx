@@ -9,7 +9,6 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { randomInt } from "node:crypto";
 import QRCode from "qrcode";
-import { requireUser } from "@/lib/auth";
 import { NOTEBOOK_TYPES, type NotebookType } from "@/lib/notebook-types";
 import { isNotebookType, isValidCode } from "@/lib/notebooks";
 import { PrintButton } from "./PrintButton";
@@ -31,7 +30,6 @@ async function siteUrl() {
 }
 
 export default async function QrPage({ searchParams }: PageProps<"/admin/qr">) {
-  await requireUser();
 
   const params = await searchParams;
   const type: NotebookType = isNotebookType(params.type) ? params.type : "notes";

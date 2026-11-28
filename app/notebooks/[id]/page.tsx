@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo-ai";
 import { NOTEBOOK_TYPES } from "@/lib/notebook-types";
 import { getNotebook } from "@/lib/notebooks";
@@ -11,9 +10,7 @@ import { UploadPages } from "./UploadPages";
 
 export default async function NotebookPage({ params }: PageProps<"/notebooks/[id]">) {
   const { id } = await params;
-  const user = await requireUser();
 
-  // Only finds the notebook if it belongs to this student (Row Level Security).
   const notebook = await getNotebook(id);
   if (!notebook) notFound();
   const type = NOTEBOOK_TYPES[notebook.type];
@@ -44,7 +41,7 @@ export default async function NotebookPage({ params }: PageProps<"/notebooks/[id
         </Link>
       )}
 
-      <UploadPages notebookId={notebook.id} userId={user.id} demoMode={isDemoMode()} />
+      <UploadPages notebookId={notebook.id} demoMode={isDemoMode()} />
 
       {pages.length === 0 ? (
         <div className="card text-center text-lg">

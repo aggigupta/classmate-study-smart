@@ -53,7 +53,7 @@ export async function getNotebookNotes(notebookId: string): Promise<NotePage[]> 
     .filter((page) => page.text.length > 0);
 }
 
-// One page (with its page number). Returns null if it is not yours or does not exist.
+// One page (with its page number). Returns null if it does not exist.
 export async function getPage(notebookId: string, pageId: string): Promise<Page | null> {
   const pages = await listPages(notebookId);
   return pages.find((page) => page.id === pageId) ?? null;

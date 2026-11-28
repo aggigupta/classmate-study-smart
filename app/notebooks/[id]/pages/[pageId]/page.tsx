@@ -3,7 +3,6 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo-ai";
 import { getNotebook } from "@/lib/notebooks";
 import { getPage } from "@/lib/pages";
@@ -13,7 +12,6 @@ import { PageText } from "./PageText";
 
 export default async function PageView({ params }: PageProps<"/notebooks/[id]/pages/[pageId]">) {
   const { id, pageId } = await params;
-  await requireUser();
 
   const notebook = await getNotebook(id);
   if (!notebook) notFound();

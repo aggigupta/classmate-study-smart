@@ -1,10 +1,8 @@
 // "/n/CM-7K3P9Q" — the page a QR code opens. ("n" is short for notebook.)
 // - Already added this notebook? Go straight to it.
 // - New notebook? Show a short form to add it to "My Notebooks".
-// You must be logged in (proxy.ts sends you to the login page first).
 
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { findMyNotebookByCode, isNotebookType, isValidCode } from "@/lib/notebooks";
 import { AddNotebookForm } from "./AddNotebookForm";
 
@@ -13,7 +11,6 @@ export default async function ScanPage({ params, searchParams }: PageProps<"/n/[
   const { type } = await searchParams;
   const code = decodeURIComponent(rawCode).toUpperCase();
 
-  await requireUser();
 
   if (!isValidCode(code)) {
     return (

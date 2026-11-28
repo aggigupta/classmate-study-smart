@@ -1,6 +1,6 @@
 // Everything about reading notebooks from the database, in one place.
-// Thanks to Row Level Security (see supabase/migrations/0001_notebooks.sql),
-// Supabase only ever gives back the logged-in student's OWN notebooks.
+// PROTOTYPE: there is no login, so every demo visitor sees the same notebooks
+// (see supabase/migrations/0004_prototype_open_access.sql).
 
 import { createClient } from "@/lib/supabase/server";
 import { NOTEBOOK_TYPES, type NotebookType } from "@/lib/notebook-types";
@@ -33,7 +33,7 @@ export async function listNotebooks(): Promise<Notebook[]> {
   return data as Notebook[];
 }
 
-// One notebook by our own ID. Returns null if it is not mine or does not exist.
+// One notebook by our own ID. Returns null if it does not exist.
 export async function getNotebook(id: string): Promise<Notebook | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -44,7 +44,7 @@ export async function getNotebook(id: string): Promise<Notebook | null> {
   return (data as Notebook | null) ?? null;
 }
 
-// Have I already added the notebook with this QR code?
+// Has the notebook with this QR code already been added?
 export async function findMyNotebookByCode(code: string): Promise<Notebook | null> {
   const supabase = await createClient();
   const { data } = await supabase

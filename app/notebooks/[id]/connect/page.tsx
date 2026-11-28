@@ -4,7 +4,6 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { NOTEBOOK_TYPES } from "@/lib/notebook-types";
 import { getNotebook } from "@/lib/notebooks";
 import { getNotebookNotes } from "@/lib/pages";
@@ -12,7 +11,6 @@ import { ConnectButtons } from "./ConnectButtons";
 
 export default async function ConnectPage({ params }: PageProps<"/notebooks/[id]/connect">) {
   const { id } = await params;
-  await requireUser();
 
   const notebook = await getNotebook(id);
   if (!notebook) notFound();

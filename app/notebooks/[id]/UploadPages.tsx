@@ -26,9 +26,9 @@ async function shrinkPhoto(file: File): Promise<Blob> {
 }
 
 // demoMode = true when there is no API key (sample notes instead of real AI).
-type Props = { notebookId: string; userId: string; demoMode: boolean };
+type Props = { notebookId: string; demoMode: boolean };
 
-export function UploadPages({ notebookId, userId, demoMode }: Props) {
+export function UploadPages({ notebookId, demoMode }: Props) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -48,8 +48,8 @@ export function UploadPages({ notebookId, userId, demoMode }: Props) {
       let pageId: string | undefined;
       try {
         const photo = await shrinkPhoto(file);
-        // Each photo goes in: <your user id>/<notebook id>/<random name>.jpg
-        const path = `${userId}/${notebookId}/${crypto.randomUUID()}.jpg`;
+        // Each photo goes in: <notebook id>/<random name>.jpg
+        const path = `${notebookId}/${crypto.randomUUID()}.jpg`;
         const upload = await supabase.storage.from(PHOTO_BUCKET).upload(path, photo, { contentType: "image/jpeg" });
         if (upload.error) throw new Error("upload failed");
 

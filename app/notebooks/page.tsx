@@ -2,19 +2,21 @@
 // Lists every notebook the student has added, each with its colour band.
 
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
 import { NOTEBOOK_TYPES } from "@/lib/notebook-types";
 import { listNotebooks } from "@/lib/notebooks";
 
 export default async function NotebooksPage() {
-  await requireUser();
   const notebooks = await listNotebooks();
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-extrabold">My Notebooks</h1>
-        <p className="mt-1 text-lg text-slate-600">Demo account: everyone trying this demo shares these notebooks.</p>
+        <p className="mt-1 text-lg text-slate-600">Same Classmate. Smarter study.</p>
+        <p className="mt-3 rounded-xl border-2 border-dashed border-project bg-orange-50 p-3 font-semibold text-project">
+          Demo: there is no login, so everyone trying this demo sees the same notebooks. Please use sample notes,
+          not private ones.
+        </p>
       </div>
 
       {notebooks.length === 0 ? (

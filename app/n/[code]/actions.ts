@@ -3,7 +3,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
 import { isNotebookType, isValidCode } from "@/lib/notebooks";
 import { createClient } from "@/lib/supabase/server";
 
@@ -14,7 +13,6 @@ export async function addNotebook(_prev: AddState, formData: FormData): Promise<
   const subject = String(formData.get("subject") ?? "").trim();
   const type = formData.get("type");
 
-  await requireUser();
 
   // Check the answers before saving.
   if (!isValidCode(code)) return { error: "This QR code is not a Classmate notebook code." };
@@ -23,7 +21,6 @@ export async function addNotebook(_prev: AddState, formData: FormData): Promise<
   if (!isNotebookType(type)) return { error: "Please choose Notes, Lab or Project." };
 
   const supabase = await createClient();
-  // user_id is filled in automatically by the database (it uses the logged-in user).
   const { data, error } = await supabase
     .from("notebooks")
     .insert({ code, subject, type })
@@ -32,7 +29,7 @@ export async function addNotebook(_prev: AddState, formData: FormData): Promise<
 
   if (error) {
     // 23505 = "this code is already in the table" -> another student owns this notebook.
-    if (error.code === "23505") return { error: "This notebook is already linked to another student." };
+    if (error.code === "23505") return { error: "This notebook was already added. Open it from My Notebooks." };
     return { error: error.message };
   }
 
